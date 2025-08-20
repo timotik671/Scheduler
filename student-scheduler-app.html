@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule an Appointment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .form-container {
+            padding: 30px;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f7fafc;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .time-slot {
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f7fafc;
+        }
+
+        .time-slot:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+        }
+
+        .time-slot.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .time-slot.unavailable {
+            background: #e2e8f0;
+            color: #a0aec0;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .time-slot.unavailable:hover {
+            transform: none;
+            border-color: #e2e8f0;
+            box-shadow: none;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+            }
+            to {
+                transform: scale(1);
+            }
+        }
+
+        .success-icon::after {
+            content: '✓';
+            color: white;
+            font-size: 40px;
+        }
+
+        .appointment-details {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .appointment-details h3 {
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .appointment-details p {
+            color: #718096;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .appointment-details p strong {
+            color: #4a5568;
+            margin-right: 10px;
+            min-width: 80px;
+        }
+
+        .qr-container {
+            text-align: center;
+            padding: 30px;
+            background: #f7fafc;
+            border-radius: 10px;
+            margin: 20px;
+        }
+
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .admin-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #4a5568;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        .admin-panel {
+            position: fixed;
+            right: -400px;
+            top: 0;
+            width: 400px;
+            height: 100vh;
+            background: white;
+            box-shadow: -4px 0 20px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 999;
+            overflow-y: auto;
+        }
+
+        .admin-panel.open {
+            right: 0;
+        }
+
+        .admin-header {
+            background: #4a5568;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-admin {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            width: auto;
+            padding: 0;
+        }
+
+        .pending-appointments {
+            padding: 20px;
+        }
+
+        .appointment-card {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .appointment-card h4 {
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+
+        .appointment-card p {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .appointment-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .appointment-actions button {
+            padding: 8px 15px;
+            font-size: 14px;
+            flex: 1;
+        }
+
+        .btn-approve {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .btn-reject {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📅 Schedule an Appointment</h1>
+            <p>Select a convenient time to meet with your instructor</p>
+        </div>
+
+        <!-- Initial Form View -->
+        <div id="formView" class="view active">
+            <div class="form-container">
+                <div class="form-group">
+                    <label for="studentName">Your Name</label>
+                    <input type="text" id="studentName" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="studentEmail">Your Email</label>
+                    <input type="email" id="studentEmail" placeholder="your.email@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="appointmentDate">Preferred Date</label>
+                    <input type="date" id="appointmentDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="timeSlot">Available Time Slots</label>
+                    <div class="time-slots" id="timeSlots">
+                        <div class="time-slot" data-time="09:00">9:00 AM</div>
+                        <div class="time-slot" data-time="09:30">9:30 AM</div>
+                        <div class="time-slot" data-time="10:00">10:00 AM</div>
+                        <div class="time-slot" data-time="10:30">10:30 AM</div>
+                        <div class="time-slot" data-time="11:00">11:00 AM</div>
+                        <div class="time-slot" data-time="11:30">11:30 AM</div>
+                        <div class="time-slot" data-time="14:00">2:00 PM</div>
+                        <div class="time-slot" data-time="14:30">2:30 PM</div>
+                        <div class="time-slot" data-time="15:00">3:00 PM</div>
+                        <div class="time-slot" data-time="15:30">3:30 PM</div>
+                        <div class="time-slot" data-time="16:00">4:00 PM</div>
+                        <div class="time-slot" data-time="16:30">4:30 PM</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="topic">Meeting Topic</label>
+                    <select id="topic" required>
+                        <option value="">Select a topic</option>
+                        <option value="Course Questions">Course Questions</option>
+                        <option value="Assignment Help">Assignment Help</option>
+                        <option value="Project Discussion">Project Discussion</option>
+                        <option value="Grade Review">Grade Review</option>
+                        <option value="Career Advice">Career Advice</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Additional Notes (Optional)</label>
+                    <textarea id="message" placeholder="Any specific questions or topics you'd like to discuss..."></textarea>
+                </div>
+
+                <button onclick="submitAppointment()">Request Appointment</button>
+            </div>
+        </div>
+
+        <!-- Success View -->
+        <div id="successView" class="view">
+            <div class="success-message">
+                <div class="success-icon"></div>
+                <h2>Appointment Request Sent!</h2>
+                <p style="color: #718096; margin: 20px 0;">Your appointment request has been submitted successfully. You will receive a confirmation email once approved.</p>
+                
+                <div class="appointment-details">
+                    <h3>Appointment Details</h3>
+                    <p><strong>Name:</strong> <span id="confirmName"></span></p>
+                    <p><strong>Email:</strong> <span id="confirmEmail"></span></p>
+                    <p><strong>Date:</strong> <span id="confirmDate"></span></p>
+                    <p><strong>Time:</strong> <span id="confirmTime"></span></p>
+                    <p><strong>Topic:</strong> <span id="confirmTopic"></span></p>
+                </div>
+
+                <button onclick="resetForm()" style="margin-top: 20px;">Schedule Another Appointment</button>
+            </div>
+        </div>
+
+        <!-- QR Code View (for sharing) -->
+        <div id="qrView" class="view">
+            <div class="qr-container">
+                <h2>Share This Scheduler</h2>
+                <p style="color: #718096; margin-bottom: 20px;">Students can scan this QR code to access the appointment scheduler</p>
+                <div class="qr-code" id="qrCode">
+                    <!-- QR code would be generated here -->
+                    <div style="padding: 40px; background: #f0f0f0; border-radius: 10px;">
+                        <p style="color: #718096;">QR Code Placeholder</p>
+                        <p style="color: #a0aec0; font-size: 12px; margin-top: 10px;">Integration with QR library needed</p>
+                    </div>
+                </div>
+                <p style="color: #718096; font-size: 14px;">URL: <code style="background: #f7fafc; padding: 5px 10px; border-radius: 5px;">https://your-scheduler.com</code></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Toggle Button -->
+    <button class="admin-toggle" onclick="toggleAdmin()">👨‍🏫 Instructor Panel</button>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+            <h2>Pending Appointments</h2>
+            <button class="close-admin" onclick="toggleAdmin()">×</button>
+        </div>
+        <div class="pending-appointments" id="pendingAppointments">
+            <!-- Appointments will be displayed here -->
+        </div>
+    </div>
+
+    <script>
+        // Store appointments in memory (in production, this would be a database)
+        let appointments = [];
+        let selectedTimeSlot = null;
+
+        // Initialize date input with today's date as minimum
+        document.getElementById('appointmentDate').min = new Date().toISOString().split('T')[0];
+
+        // Time slot selection
+        document.querySelectorAll('.time-slot').forEach(slot => {
+            slot.addEventListener('click', function() {
+                if (this.classList.contains('unavailable')) return;
+                
+                document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedTimeSlot = this.dataset.time;
+            });
+        });
+
+        // Simulate some unavailable slots
+        function updateTimeSlots() {
+            const date = document.getElementById('appointmentDate').value;
+            if (!date) return;
+
+            // Randomly mark some slots as unavailable (in production, check against database)
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.classList.remove('unavailable');
+                // Simulate 30% slots being taken
+                if (Math.random() < 0.3) {
+                    slot.classList.add('unavailable');
+                }
+            });
+        }
+
+        document.getElementById('appointmentDate').addEventListener('change', updateTimeSlots);
+
+        function submitAppointment() {
+            const name = document.getElementById('studentName').value;
+            const email = document.getElementById('studentEmail').value;
+            const date = document.getElementById('appointmentDate').value;
+            const topic = document.getElementById('topic').value;
+            const message = document.getElementById('message').value;
+
+            if (!name || !email || !date || !selectedTimeSlot || !topic) {
+                alert('Please fill in all required fields and select a time slot');
+                return;
+            }
+
+            // Create appointment object
+            const appointment = {
+                id: Date.now(),
+                name,
+                email,
+                date,
+                time: selectedTimeSlot,
+                topic,
+                message,
+                status: 'pending',
+                timestamp: new Date().toISOString()
+            };
+
+            // Store appointment
+            appointments.push(appointment);
+            
+            // Update UI
+            showSuccessView(appointment);
+            updateAdminPanel();
+            
+            // In production, this would send to a backend
+            console.log('Appointment submitted:', appointment);
+        }
+
+        function showSuccessView(appointment) {
+            // Format time for display
+            const timeStr = formatTime(appointment.time);
+            const dateStr = new Date(appointment.date).toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            document.getElementById('confirmName').textContent = appointment.name;
+            document.getElementById('confirmEmail').textContent = appointment.email;
+            document.getElementById('confirmDate').textContent = dateStr;
+            document.getElementById('confirmTime').textContent = timeStr;
+            document.getElementById('confirmTopic').textContent = appointment.topic;
+
+            document.getElementById('formView').classList.remove('active');
+            document.getElementById('successView').classList.add('active');
+        }
+
+        function formatTime(time) {
+            const [hours, minutes] = time.split(':');
+            const hour = parseInt(hours);
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const displayHour = hour > 12 ? hour - 12 : hour;
+            return `${displayHour}:${minutes} ${ampm}`;
+        }
+
+        function resetForm() {
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentEmail').value = '';
+            document.getElementById('appointmentDate').value = '';
+            document.getElementById('topic').value = '';
+            document.getElementById('message').value = '';
+            selectedTimeSlot = null;
+            
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.classList.remove('selected');
+            });
+
+            document.getElementById('successView').classList.remove('active');
+            document.getElementById('formView').classList.add('active');
+        }
+
+        function toggleAdmin() {
+            const panel = document.getElementById('adminPanel');
+            panel.classList.toggle('open');
+        }
+
+        function updateAdminPanel() {
+            const container = document.getElementById('pendingAppointments');
+            const pendingAppointments = appointments.filter(a => a.status === 'pending');
+            
+            if (pendingAppointments.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #718096;">No pending appointments</p>';
+                return;
+            }
+
+            container.innerHTML = pendingAppointments.map(appointment => `
+                <div class="appointment-card">
+                    <h4>${appointment.name}</h4>
+                    <p><strong>Email:</strong> ${appointment.email}</p>
+                    <p><strong>Date:</strong> ${new Date(appointment.date).toLocaleDateString()}</p>
+                    <p><strong>Time:</strong> ${formatTime(appointment.time)}</p>
+                    <p><strong>Topic:</strong> ${appointment.topic}</p>
+                    ${appointment.message ? `<p><strong>Notes:</strong> ${appointment.message}</p>` : ''}
+                    <div class="appointment-actions">
+                        <button class="btn-approve" onclick="approveAppointment(${appointment.id})">Approve</button>
+                        <button class="btn-reject" onclick="rejectAppointment(${appointment.id})">Reject</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function approveAppointment(id) {
+            const appointment = appointments.find(a => a.id === id);
+            if (appointment) {
+                appointment.status = 'approved';
+                alert(`Appointment approved for ${appointment.name}. In production, this would send a confirmation email.`);
+                updateAdminPanel();
+            }
+        }
+
+        function rejectAppointment(id) {
+            const appointment = appointments.find(a => a.id === id);
+            if (appointment) {
+                appointment.status = 'rejected';
+                alert(`Appointment rejected for ${appointment.name}. In production, this would send a notification email.`);
+                updateAdminPanel();
+            }
+        }
+
+        // Initialize admin panel
+        updateAdminPanel();
+
+        // Add some sample appointments for demonstration
+        appointments.push(
+            {
+                id: 1,
+                name: "Jane Smith",
+                email: "jane@example.com",
+                date: "2024-12-15",
+                time: "10:00",
+                topic: "Course Questions",
+                message: "Need help with Chapter 5",
+                status: "pending",
+                timestamp: new Date().toISOString()
+            },
+            {
+                id: 2,
+                name: "John Doe",
+                email: "john@example.com",
+                date: "2024-12-16",
+                time: "14:00",
+                topic: "Project Discussion",
+                message: "",
+                status: "pending",
+                timestamp: new Date().toISOString()
+            }
+        );
+        updateAdminPanel();
+    </script>
+</body>
+</html>
